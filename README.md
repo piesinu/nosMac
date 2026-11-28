@@ -4,7 +4,7 @@ A native macOS launcher for **NosTale** on Apple silicon Macs.
 
 Allows you to sign in to your GF account, downloads and updates the game, runs it via the wine made for Apple silicon. 
 
-Makes NosTale run at 60FPS+ in compare to CrossOver (or other wine wrappers setups)!
+Makes NosTale run at 60FPS+ in compare to CrossOver (or other wine wrapper setups)!
 
 > This project is not affiliated with, endorsed by, or connected to Gameforge in any way.
 > Gameforge's Terms of Service do not permit the use of third-party launchers.

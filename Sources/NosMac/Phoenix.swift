@@ -37,7 +37,7 @@ enum Phoenix {
         try Paths.ensure(Paths.helperDir)
         let setup = Paths.helperDir.appendingPathComponent(setupName)
         try? FileManager.default.removeItem(at: setup)
-        let (temp, response) = try await URLSession.shared.download(from: installerURL, delegate: DownloadReporter(progress))
+        let (temp, response) = try await Net.session.download(from: installerURL, delegate: DownloadReporter(progress))
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw PhoenixError.download }
         try FileManager.default.moveItem(at: temp, to: setup)
         defer { try? FileManager.default.removeItem(at: setup) }

@@ -48,7 +48,7 @@ enum NewsFeed {
 
     private static func fetch(locale: String) async throws -> [NewsItem] {
         let url = URL(string: "https://gameforge.com/api/v1/product/nostale/news/\(locale)")!
-        let (data, response) = try await URLSession.shared.data(from: url)
+        let (data, response) = try await Net.session.data(from: url)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601

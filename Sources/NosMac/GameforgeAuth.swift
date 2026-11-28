@@ -45,7 +45,7 @@ final class GameforgeAuth {
     private var chromeVersion: String?
 
     init(installationId: String, locale: String, token: String?, blackbox: BlackboxProvider,
-         session: URLSession = .shared) {
+         session: URLSession = Net.session) {
         self.installationId = installationId
         self.locale = locale
         self.token = token

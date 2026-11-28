@@ -94,7 +94,6 @@ final class GamePatcher: @unchecked Sendable {
     /// Plain HTTP only (Gameforge has no HTTPS here); every file is SHA-1 checked against
     /// the manifest, which does come over HTTPS.
     static let downloadHost = "patches.gameforge.com"
-    static let userAgent = "nosMac/1.0"
 
     private struct CacheEntry: Codable { var size: Int64; var mtime: Double; var sha1: String }
     private struct Group { let path: String; let entries: [PatchManifest.Entry] }
@@ -104,7 +103,7 @@ final class GamePatcher: @unchecked Sendable {
     private var buildFile: URL { gameDir.appendingPathComponent(".nosmac_build") }
     private var cacheFile: URL { gameDir.appendingPathComponent(".nosmac_hashes.json") }
 
-    init(gameDir: URL = Paths.game, session: URLSession = .shared) {
+    init(gameDir: URL = Paths.game, session: URLSession = Net.session) {
         self.gameDir = gameDir
         self.session = session
     }
@@ -113,7 +112,6 @@ final class GamePatcher: @unchecked Sendable {
 
     func fetchManifest() async throws -> PatchManifest {
         var req = URLRequest(url: Self.manifestURL)
-        req.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
         let (data, resp) = try await session.data(for: req)
         if let http = resp as? HTTPURLResponse, http.statusCode != 200 {
             throw PatcherError.http(http.statusCode, Self.manifestURL.absoluteString)
@@ -253,7 +251,6 @@ final class GamePatcher: @unchecked Sendable {
                 guard let url = parts.url else { throw PatcherError.badPath(path) }
                 let urlString = url.absoluteString
                 var req = URLRequest(url: url)
-                req.setValue(Self.userAgent, forHTTPHeaderField: "User-Agent")
                 if have > 0 { req.setValue("bytes=\(have)-", forHTTPHeaderField: "Range") }
                 // URLSession streams the body to a temp file natively (fast); live byte
                 // progress comes from the task delegate.

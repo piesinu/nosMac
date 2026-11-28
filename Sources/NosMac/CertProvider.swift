@@ -28,7 +28,7 @@ enum CertProvider {
     }
 
     private static func fetch() async throws -> String {
-        let (data, response) = try await URLSession.shared.data(from: source)
+        let (data, response) = try await Net.session.data(from: source)
         guard (response as? HTTPURLResponse)?.statusCode == 200,
               let cert = firstCertificate(in: String(decoding: data, as: UTF8.self)), isValid(cert)
         else { throw URLError(.cannotParseResponse) }

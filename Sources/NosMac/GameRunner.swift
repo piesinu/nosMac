@@ -19,13 +19,13 @@ enum GameRunner {
     /// from Gameforge's version file, install silently, then stop anything it started.
     static func installClientComponents() async throws {
         let base = URL(string: "http://dl.tnt.gameforge.com/tnt/final-ms3/")!
-        var (info, _) = try await URLSession.shared.data(from: base.appendingPathComponent("clientversioninfo.json"))
+        var (info, _) = try await Net.session.data(from: base.appendingPathComponent("clientversioninfo.json"))
         if info.starts(with: [0xEF, 0xBB, 0xBF]) { info = info.dropFirst(3) }
         guard let json = try JSONSerialization.jsonObject(with: Data(info)) as? [String: Any],
               let full = json["full"] as? [String: Any], let name = full["url"] as? String,
               let hash = (full["hash"] as? String)?.lowercased() else { throw RunError.clientInfo }
 
-        let (temp, _) = try await URLSession.shared.download(from: base.appendingPathComponent(name))
+        let (temp, _) = try await Net.session.download(from: base.appendingPathComponent(name))
         let setup = Paths.helperDir.appendingPathComponent("GameforgeClientSetup.exe")
         try Paths.ensure(Paths.helperDir)
         try? FileManager.default.removeItem(at: setup)

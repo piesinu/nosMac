@@ -13,7 +13,7 @@ enum CaptchaAPI {
     static func kind(challengeId: String) async throws -> CaptchaKind {
         var r = URLRequest(url: URL(string: "https://challenge.gameforge.com/challenge/\(challengeId)")!)
         r.setValue(GameforgeAuth.browserUserAgent, forHTTPHeaderField: "User-Agent")
-        let (data, _) = try await URLSession.shared.data(for: r)
+        let (data, _) = try await Net.session.data(for: r)
         let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
         if json["type"] as? String == "gf-pow-captcha", let s = json["script"] as? String, let url = URL(string: s),
            url.host == "pow-captcha.gameforge.com" {
@@ -37,11 +37,11 @@ enum CaptchaAPI {
 
     static func images(_ id: String, _ locale: String) async throws -> Images {
         let base = imageBase(id, locale)
-        let (meta, _) = try await URLSession.shared.data(for: request(base))
+        let (meta, _) = try await Net.session.data(for: request(base))
         let stamp = ((try? JSONSerialization.jsonObject(with: meta)) as? [String: Any])?["lastUpdated"].map { "\($0)" } ?? ""
         func img(_ part: String) async -> NSImage? {
             guard let url = URL(string: "\(base.absoluteString)/\(part)?\(stamp)"),
-                  let (d, _) = try? await URLSession.shared.data(for: request(url)) else { return nil }
+                  let (d, _) = try? await Net.session.data(for: request(url)) else { return nil }
             return NSImage(data: d)
         }
         return Images(text: await img("text"), icons: await img("drag-icons"), target: await img("drop-target"))
@@ -52,7 +52,7 @@ enum CaptchaAPI {
         r.httpMethod = "POST"
         r.setValue("application/json", forHTTPHeaderField: "Content-Type")
         r.httpBody = try JSONSerialization.data(withJSONObject: ["answer": index])
-        let (data, _) = try await URLSession.shared.data(for: r)
+        let (data, _) = try await Net.session.data(for: r)
         return ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])?["status"] as? String == "solved"
     }
 }

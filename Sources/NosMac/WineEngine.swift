@@ -34,7 +34,7 @@ enum WineEngine {
     static func latestRelease() async throws -> Release {
         var req = URLRequest(url: releasesAPI)
         req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-        let (data, response) = try await URLSession.shared.data(for: req)
+        let (data, response) = try await Net.session.data(for: req)
         guard (response as? HTTPURLResponse)?.statusCode == 200,
               let json = try JSONSerialization.jsonObject(with: data) as? [String: Any],
               let tag = json["tag_name"] as? String,
@@ -55,7 +55,7 @@ enum WineEngine {
         let archive = Paths.cache.appendingPathComponent(release.url.lastPathComponent)
         if (try? fileSHA256(archive)) != release.sha256 {
             try? fm.removeItem(at: archive)
-            let (temp, response) = try await URLSession.shared.download(from: release.url, delegate: DownloadProgress(progress))
+            let (temp, response) = try await Net.session.download(from: release.url, delegate: DownloadProgress(progress))
             guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw EngineError.download }
             try fm.moveItem(at: temp, to: archive)
         }

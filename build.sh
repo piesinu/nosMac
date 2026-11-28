@@ -24,6 +24,7 @@ python3 -I -c 'import base64,re,sys; svg=open(sys.argv[1]).read(); open(sys.argv
   Resources/nosMac-logo.svg .build/logo.png
 sips -c 619 1018 --cropOffset 328 125 .build/logo.png --out .build/logo.png >/dev/null
 swift helper/icon/makeicon.swift .build/logo.png .build/icon.png
+cp .build/logo.png "$APP/Contents/Resources/logo.png"
 for size in 16 32 128 256 512; do
   sips -z $size $size .build/icon.png --out "$ICONSET/icon_${size}x${size}.png" >/dev/null
   sips -z $((size * 2)) $((size * 2)) .build/icon.png --out "$ICONSET/icon_${size}x${size}@2x.png" >/dev/null

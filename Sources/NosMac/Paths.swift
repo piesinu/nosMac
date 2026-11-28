@@ -7,27 +7,9 @@ enum Paths {
         if let override = ProcessInfo.processInfo.environment["NOSMAC_SUPPORT"] {
             return URL(fileURLWithPath: override, isDirectory: true)
         }
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        let root = support.appendingPathComponent("nosMac", isDirectory: true)
-        migrate(from: support.appendingPathComponent("NosLauncher", isDirectory: true), to: root)
-        return root
+        return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("nosMac", isDirectory: true)
     }()
-
-    /// The app used to be called NosLauncher. Move its data (engine, prefix, game) into place
-    /// once — a rename, not a copy — and rename the marker files it kept.
-    private static func migrate(from old: URL, to new: URL) {
-        let fm = FileManager.default
-        guard fm.fileExists(atPath: old.path), !fm.fileExists(atPath: new.path),
-              (try? fm.moveItem(at: old, to: new)) != nil else { return }
-        let renames = [
-            ("wine/.noslauncher-version", "wine/.nosmac-version"),
-            ("prefix/drive_c/NosTale/.noslauncher_build", "prefix/drive_c/NosTale/.nosmac_build"),
-            ("prefix/drive_c/NosTale/.noslauncher_hashes.json", "prefix/drive_c/NosTale/.nosmac_hashes.json"),
-        ]
-        for (a, b) in renames {
-            try? fm.moveItem(at: new.appendingPathComponent(a), to: new.appendingPathComponent(b))
-        }
-    }
 
     static var cache: URL { root.appendingPathComponent("cache", isDirectory: true) }
     /// Mach9 Wine tree (contains bin/wine).

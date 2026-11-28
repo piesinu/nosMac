@@ -24,6 +24,8 @@ final class AppModel {
     var progress: Double?
     /// Shown under the status bar when the Gameforge certificate is about to expire.
     var certWarning: String?
+    /// NosTale news in the Mac's language (empty until loaded, or if offline).
+    var news: [NewsItem] = []
 
     @ObservationIgnored private let auth: GameforgeAuth
 
@@ -34,10 +36,19 @@ final class AppModel {
         if settings.rememberPassword { password = Keychain.get("password:\(settings.email)") ?? "" }
         refreshStage()
         Task { await checkCertificate() }
+        Task { news = (try? await NewsFeed.load()) ?? [] }
+        Task { await autoUpdateLoop() }
     }
 
+    /// The setup steps are checked on disk, which SwiftUI can't observe. Bumping this after
+    /// each step makes the checklist redraw.
+    var setupRevision = 0
+    /// Index of the setup step running right now, for its spinner.
+    var activeSetupStep: Int?
+
     var setupSteps: [(String, Bool)] {
-        [("Wine engine (Mach9 \(WineEngine.installedVersion ?? "latest"))", WineEngine.isInstalled),
+        _ = setupRevision
+        return [("Wine engine (Mach9 \(WineEngine.installedVersion ?? "latest"))", WineEngine.isInstalled),
          ("Windows prefix", WineEngine.prefixReady),
          ("Gameforge client components", GameRunner.clientComponentsInstalled),
          ("NosTale game files", GameRunner.gameInstalled)]
@@ -53,26 +64,45 @@ final class AppModel {
 
     func runSetup() {
         perform {
-            if !WineEngine.isInstalled {
-                let release = try await WineEngine.latestRelease()
-                self.status = "Downloading the Wine engine \(release.tag)…"
-                try await WineEngine.install(release) { p in Task { @MainActor in self.progress = p } }
-            }
-            if !WineEngine.prefixReady {
-                self.status = "Creating the Windows prefix…"; self.progress = nil
-                try await WineEngine.preparePrefix()
-            }
-            if !GameRunner.clientComponentsInstalled {
-                self.status = "Installing Gameforge client components…"; self.progress = nil
-                try await GameRunner.installClientComponents()
-            }
+            defer { self.finishSetupStep(nil) }
+            try await self.prepareEnvironment()
+            self.activeSetupStep = 3
             try await self.updateGame()
             self.refreshStage()
         }
     }
 
+    private func finishSetupStep(_ next: Int?) {
+        setupRevision += 1
+        activeSetupStep = next
+    }
+
+    /// Everything except the game itself: engine, prefix, Gameforge client components.
+    private func prepareEnvironment() async throws {
+        activeSetupStep = 0
+        if !WineEngine.isInstalled {
+            let release = try await WineEngine.latestRelease()
+            status = "Downloading the Wine engine \(release.tag)…"
+            try await WineEngine.install(release) { p in Task { @MainActor in self.progress = p } }
+        }
+        finishSetupStep(1)
+        if !WineEngine.prefixReady {
+            status = "Creating the Windows prefix…"; progress = nil
+            try await WineEngine.preparePrefix()
+        }
+        finishSetupStep(2)
+        if !GameRunner.clientComponentsInstalled {
+            status = "Installing Gameforge client components…"; progress = nil
+            try await GameRunner.installClientComponents()
+        }
+        finishSetupStep(nil)
+    }
+
     func importGame(from folder: URL) {
         perform {
+            defer { self.finishSetupStep(nil) }
+            try await self.prepareEnvironment()
+            self.activeSetupStep = 3
             self.status = "Copying NosTale from \(folder.lastPathComponent)…"
             CefShim.remove()
             let patcher = GamePatcher()
@@ -100,6 +130,28 @@ final class AppModel {
         }
         status = "NosTale build \(build) is up to date."
         progress = nil
+    }
+
+    var showSettings = false
+
+    /// True when Gameforge has a newer NosTale build than the one installed.
+    func gameUpdateAvailable() async throws -> Bool {
+        let patcher = GamePatcher()
+        return try await patcher.fetchManifest().build != patcher.installedBuild()
+    }
+
+    /// Checks for a new NosTale build at launch and every hour after, and installs it
+    /// when nothing else is going on and no game is running.
+    private func autoUpdateLoop() async {
+        while true {
+            if stage == .accounts, !busy, !anyRunning, (try? await gameUpdateAvailable()) == true {
+                perform {
+                    self.status = "A NosTale update is available. Downloading…"
+                    try await self.updateGame()
+                }
+            }
+            try? await Task.sleep(for: .seconds(3600))
+        }
     }
 
     func checkForUpdates() {
@@ -198,6 +250,11 @@ final class AppModel {
     func play(_ account: GameAccount) {
         guard !isRunning(account) else { return }
         perform {
+            // Gameforge's servers turn away old clients, so update first. Only possible
+            // while no game has the files open.
+            if self.runningAccounts.isEmpty, try await self.gameUpdateAvailable() {
+                try await self.updateGame()
+            }
             self.status = "Getting a login code for \(account.displayName)…"
             let code = try await self.auth.launchCode(for: account)
             try await self.ensurePipe()
@@ -296,6 +353,10 @@ final class AppModel {
             }
             self.busy = false
             self.progress = nil
+            // Let a finished message fade after a few seconds; errors stay until the next action.
+            let shown = self.status
+            try? await Task.sleep(for: .seconds(6))
+            if !self.busy, self.error == nil, self.status == shown { self.status = "" }
         }
     }
 }

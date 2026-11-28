@@ -10,8 +10,8 @@ enum CefShim {
     static let builtFor = "109.1.18+"
     private static var dll: URL { Paths.game.appendingPathComponent("libcef.dll") }
     private static var orig: URL { Paths.game.appendingPathComponent("libcef_orig.dll") }
-    /// Current marker, plus the one proxies installed before the rename carry.
-    private static let markers = [Data("nosmac_cefshim_version".utf8), Data("noslauncher_cefshim_version".utf8)]
+    /// Exported by the proxy, so it can be told apart from the real DLL.
+    private static let marker = Data("nosmac_cefshim_version".utf8)
     /// The real CEF 109 libcef.dll is ~167 MB; anything this small is never the real one.
     private static let minRealSize = 50 << 20
 
@@ -22,7 +22,7 @@ enum CefShim {
     /// True when libcef.dll is our proxy.
     static var isInstalled: Bool {
         guard size(dll) < 4 << 20, let data = try? Data(contentsOf: dll) else { return false }
-        return markers.contains { data.range(of: $0) != nil }
+        return data.range(of: marker) != nil
     }
 
     /// Installs the proxy. Returns false if this game's CEF isn't the one it was built for.

@@ -4,6 +4,8 @@ A native macOS launcher for **NosTale** on Apple silicon Macs.
 
 Allows you to sign in to your GF account, downloads and updates the game, runs it via the wine made for Apple silicon. 
 
+Makes NosTale run at 60FPS+ in compare to CrossOver (or other wine wrappers setups)!
+
 > This project is not affiliated with, endorsed by, or connected to Gameforge in any way.
 > Gameforge's Terms of Service do not permit the use of third-party launchers.
 > Using nosMac may result in account restrictions or suspension.
@@ -47,6 +49,7 @@ nosMac only works thanks to these projects:
 - **[Chromium Embedded Framework](https://github.com/chromiumembedded/cef)** (BSD): its public C API
   headers describe the interface the NosMall fix hooks into.
 - The nosMac logo was generated with help of **ChatGPT**.
+- Claude Code provided help with build setup, launcher ui design (utilizing Apple guidelines)
 
 NosTale and Gameforge are trademarks of Gameforge 4D GmbH. nosMac isn't affiliated with Gameforge,
 and it doesn't include any game files.

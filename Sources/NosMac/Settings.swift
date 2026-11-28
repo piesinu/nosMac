@@ -71,19 +71,7 @@ struct LauncherSettings: Codable, Equatable {
 enum Keychain {
     private static let service = "nosMac"
 
-    /// Entries saved under the app's old name (NosLauncher) are moved over on first read.
-    private static let oldService = "NosLauncher"
-
     static func get(_ account: String) -> String? {
-        if let value = read(account, service: service) { return value }
-        guard let value = read(account, service: oldService) else { return nil }
-        set(value, for: account)
-        SecItemDelete([kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: oldService,
-                       kSecAttrAccount as String: account] as CFDictionary)
-        return value
-    }
-
-    private static func read(_ account: String, service: String) -> String? {
         var item: CFTypeRef?
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,

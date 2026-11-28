@@ -35,6 +35,15 @@ nosMac keeps everything in `~/Library/Application Support/nosMac`. On first star
 
 Password and session are stored in the macOS Keychain.
 
+## Phoenix Bot
+
+nosMac offers support for the third-party
+[Phoenix Bot](https://phoenix-bot.xyz/).
+
+> Phoenix Bot is a third-party and is against Gameforge's Terms of
+> Service c:
+> **Use it at your own risk.**
+
 ## Credits
 
 nosMac only works thanks to these projects:
@@ -48,6 +57,8 @@ nosMac only works thanks to these projects:
   are based on its work.
 - **[Chromium Embedded Framework](https://github.com/chromiumembedded/cef)** (BSD): its public C API
   headers describe the interface the NosMall fix hooks into.
+- **[Phoenix Bot](https://phoenix-bot.xyz/)** by Hatz: the optional third party tool that nosMac can install and
+  launch. Downloaded from the tool site on request, not included here.
 - The nosMac logo was generated with help of **ChatGPT**.
 - Claude Code provided help with build setup, launcher ui design (utilizing Apple guidelines)
 

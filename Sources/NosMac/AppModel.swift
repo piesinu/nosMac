@@ -26,6 +26,10 @@ final class AppModel {
     var certWarning: String?
     /// NosTale news in the Mac's language (empty until loaded, or if offline).
     var news: [NewsItem] = []
+    /// True while Phoenix is installed in the prefix.
+    var phoenixInstalled = Phoenix.isInstalled
+    /// True while Phoenix.exe is running inside Wine.
+    var phoenixRunning = false
 
     @ObservationIgnored private let auth: GameforgeAuth
 
@@ -279,12 +283,39 @@ final class AppModel {
     }
 
     /// Ends every game and helper in the launcher's prefix.
+    /// Downloads and silently installs Phoenix Bot into the launcher's Wine prefix.
+    func installPhoenix() {
+        perform {
+            self.status = "Downloading Phoenix…"
+            try await Phoenix.install { p in Task { @MainActor in self.progress = p } }
+            self.progress = nil
+            self.phoenixInstalled = Phoenix.isInstalled
+            self.status = self.phoenixInstalled ? "Phoenix is installed." : "Phoenix install didn't finish."
+        }
+    }
+
+    /// Launches Phoenix. One Phoenix window serves every running game; clicking again
+    /// while it's open is harmless (it focuses the existing window).
+    func openPhoenix() {
+        perform {
+            self.status = "Opening Phoenix…"
+            let process = try Phoenix.start()
+            self.phoenixRunning = true
+            self.status = "Phoenix is running."
+            // The exe we started tells us when its window closes.
+            process.terminationHandler = { _ in
+                Task { @MainActor in self.phoenixRunning = false }
+            }
+        }
+    }
+
     func forceQuitAll() {
         Task {
             await WineEngine.killAll()
             for id in runningAccounts { games[id] = nil }
             runningAccounts = []
             pipe = nil; pipeReady = false
+            phoenixRunning = false
             status = "Stopped all games."
         }
     }

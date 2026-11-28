@@ -357,6 +357,23 @@ struct AccountsPanel: View {
                     Label("Check for updates", systemImage: "arrow.triangle.2.circlepath")
                 }
                 .disabled(model.busy || model.anyRunning)
+                if model.phoenixInstalled {
+                    Button {
+                        model.openPhoenix()
+                    } label: {
+                        Label(model.phoenixRunning ? "Phoenix is running" : "Open Phoenix",
+                              systemImage: "flame")
+                    }
+                    .disabled(model.busy || model.phoenixRunning)
+                } else {
+                    Button {
+                        model.installPhoenix()
+                    } label: {
+                        Label("Install Phoenix", systemImage: "flame")
+                    }
+                    .disabled(model.busy)
+                    .help("Downloads and installs Phoenix Bot into nosMac's Wine prefix. Using it breaches Gameforge's terms and risks a ban.")
+                }
                 if model.anyRunning {
                     Button(role: .destructive) {
                         model.forceQuitAll()

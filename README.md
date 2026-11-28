@@ -1,4 +1,4 @@
-# nosMac
+<h1><img src="Resources/nosMac-logo.svg" alt="nosMac logo" width="48" align="center">&nbsp;nosMac</h1>
 
 A native macOS launcher for **NosTale** on Apple silicon Macs.
 
@@ -46,6 +46,7 @@ nosMac only works thanks to these projects:
   are based on its work.
 - **[Chromium Embedded Framework](https://github.com/chromiumembedded/cef)** (BSD): its public C API
   headers describe the interface the NosMall fix hooks into.
+- The nosMac logo was generated with help of **ChatGPT**.
 
 NosTale and Gameforge are trademarks of Gameforge 4D GmbH. nosMac isn't affiliated with Gameforge,
 and it doesn't include any game files.

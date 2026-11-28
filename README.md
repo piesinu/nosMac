@@ -11,6 +11,22 @@ Makes NosTale run at 60FPS+ in compare to CrossOver (or other wine wrappers setu
 > Using nosMac may result in account restrictions or suspension.
 > **Use it at your own risk.**
 
+## Gallery
+
+<table>
+  <tr>
+    <td width="33%" align="center">
+      <img src="readme/home.png" alt="Account list and NosTale news"><br><sub>Account list &amp; News</sub>
+    </td>
+    <td width="33%" align="center">
+      <img src="readme/sign-in.png" alt="Gameforge sign-in screen"><br><sub>Sign in to Gameforge</sub>
+    </td>
+    <td width="33%" align="center">
+      <img src="readme/setup.png" alt="First-run setup screen"><br><sub>First-run setup</sub>
+    </td>
+  </tr>
+</table>
+
 ## Requirements
 
 - Mac with Apple silicon, macOS 26.4 or later

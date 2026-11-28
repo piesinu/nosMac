@@ -56,7 +56,7 @@ Password and session are stored in the macOS Keychain.
 nosMac offers support for the third-party
 [Phoenix Bot](https://phoenix-bot.xyz/).
 
-> Phoenix Bot is a third-party and is against Gameforge's Terms of
+> Phoenix Bot is a third-party tool and is against Gameforge's Terms of
 > Service c:
 > **Use it at your own risk.**
 

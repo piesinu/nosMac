@@ -266,6 +266,7 @@ final class AppModel {
             // In-game shop: swap in the Chromium proxy while no game has the DLL loaded.
             if self.runningAccounts.isEmpty {
                 if self.settings.inGameShop { _ = try? CefShim.apply() } else { CefShim.remove() }
+                GameRunner.applyFrameRate(self.settings.fpsCap)
             }
             let game = try await GameRunner.startGame(code: code, accountName: account.displayName, settings: self.settings)
             self.games[account.id] = game

@@ -638,11 +638,13 @@ struct SettingsPanel: View {
                         }
                         .labelsHidden().fixedSize()
                     }
-                    SettingsRow("Frame cap") {
+                    SettingsRow("Frame rate") {
                         Picker("", selection: $model.settings.fpsCap) {
-                            Text("30").tag(30); Text("60").tag(60); Text("120").tag(120); Text("Off").tag(0)
+                            Text("30").tag(30); Text("60").tag(60); Text("120").tag(120)
+                            Text("144").tag(144); Text("200").tag(200)
                         }
                         .pickerStyle(.segmented).labelsHidden().fixedSize()
+                        .help("NosTale's own frame-rate setting. Pick your screen's refresh rate for the smoothest result.")
                     }
                 }
 

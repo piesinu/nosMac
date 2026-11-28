@@ -9,7 +9,7 @@ struct LauncherSettings: Codable, Equatable {
     var selectedAccountId: String?
     /// NosTale language index: 0 EN, 1 DE, 2 FR, 3 IT, 4 PL, 5 ES, 7 CZ, 8 TR.
     var language = 0
-    /// 0 = uncapped (mtld3d `present.maxFps`).
+    /// NosTale frame rate (30–200), written to the game's Config.dat on Play.
     var fpsCap = 60
     var metalHUD = false
     /// mtld3d's HDR path washes out D3D9 art on EDR (XDR) MacBook screens.
@@ -42,6 +42,7 @@ struct LauncherSettings: Codable, Equatable {
         selectedAccountId = try c.decodeIfPresent(String.self, forKey: .selectedAccountId)
         language = try c.decodeIfPresent(Int.self, forKey: .language) ?? d.language
         fpsCap = try c.decodeIfPresent(Int.self, forKey: .fpsCap) ?? d.fpsCap
+        if fpsCap <= 0 { fpsCap = 200 }  // older versions used 0 for "uncapped"
         metalHUD = try c.decodeIfPresent(Bool.self, forKey: .metalHUD) ?? d.metalHUD
         hdr = try c.decodeIfPresent(Bool.self, forKey: .hdr) ?? d.hdr
         softwareCursor = try c.decodeIfPresent(Bool.self, forKey: .softwareCursor) ?? d.softwareCursor

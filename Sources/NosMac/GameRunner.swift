@@ -47,7 +47,9 @@ enum GameRunner {
     /// mtld3d / Mach9 per-game settings via WINE_COMPATDB_FILE.
     static func writeCompatDB(_ s: LauncherSettings) throws {
         let mtld3d = [
-            "present.maxFps=\(max(0, s.fpsCap))",
+            // NosTale's own limiter sets the frame rate (see applyFrameRate); a second cap here
+            // would only fight it.
+            "present.maxFps=0",
             "color.hdr.enable=\(s.hdr)",
             "cursor.software=\(s.softwareCursor)",
             "log.dir=\(winPath(Paths.logs.appendingPathComponent("mtld3d")))",
@@ -79,6 +81,20 @@ enum GameRunner {
 
     /// Starts one NosTale client. gfpipe must already be running; it binds the game's
     /// process to this entry when the game first talks to the pipe, then deletes the file.
+    /// NosTale's frame-rate steps, as stored in byte 0x11 of Config.dat (NtConfig's FPS slider).
+    static let frameRates = [30, 60, 75, 90, 120, 144, 200]
+
+    /// Writes the chosen frame rate into NosTale's Config.dat. Only safe while no client runs:
+    /// a running game saves its own copy of the file. Skipped until the game has created it.
+    static func applyFrameRate(_ fps: Int) {
+        let file = Paths.game.appendingPathComponent("Config.dat")
+        guard var data = try? Data(contentsOf: file), data.count > 0x11 else { return }
+        let step = (frameRates.firstIndex(where: { $0 >= fps }) ?? frameRates.count - 1) + 1
+        guard data[0x11] != UInt8(step) else { return }
+        data[0x11] = UInt8(step)
+        try? data.write(to: file, options: .atomic)
+    }
+
     static func startGame(code: String, accountName: String, settings: LauncherSettings) async throws -> Process {
         guard gameInstalled else { throw RunError.gameMissing }
         try writeCompatDB(settings)

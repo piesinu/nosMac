@@ -1,0 +1,9 @@
+.build/
+dist/
+.swiftpm/
+*.xcodeproj
+.DS_Store
+# Built by the helper Makefiles (libcef.def is generated but kept in git)
+helper/**/*.exe
+helper/**/*.dll
+helper/**/*.o

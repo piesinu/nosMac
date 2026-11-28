@@ -74,8 +74,11 @@ struct CaptchaView: View {
             case nil:
                 ProgressView()
             case let .pow(script):
-                PowCaptchaWebView(script: script, challengeId: challengeId, locale: locale) { solved in onDone(solved) }
-                    .frame(width: 420, height: 320)
+                PowCaptchaWebView(script: script, challengeId: challengeId, locale: locale) { solved in
+                    if solved { onDone(true) } else { message = "The check didn't pass. Cancel and sign in again to retry." }
+                }
+                .frame(width: 420, height: 320)
+                .clipShape(.rect(cornerRadius: 10))
             case .imageDrop:
                 if let images {
                     if let t = images.text { Image(nsImage: t).resizable().scaledToFit().frame(maxHeight: 40) }
@@ -133,16 +136,30 @@ struct PowCaptchaWebView: NSViewRepresentable {
         config.userContentController.add(context.coordinator, name: "captcha")
         let view = WKWebView(frame: .zero, configuration: config)
         view.customUserAgent = GameforgeAuth.browserUserAgent
+        // The app runs in dark mode, but Gameforge's widget draws light-on-light there and
+        // becomes invisible, so this view stays light.
+        view.appearance = NSAppearance(named: .aqua)
         let params = String(decoding: (try? JSONSerialization.data(withJSONObject: ["challengeId": challengeId, "locale": locale])) ?? Data(), as: UTF8.self)
+        // Same embedding as GflessClient: the widget's promise settles for "solved" and
+        // "failed" alike, and the last message it posted tells which one it was.
         let html = """
-        <!DOCTYPE html><html><body style="margin:0;font-family:-apple-system">
+        <!DOCTYPE html><html><head><meta name="color-scheme" content="light"></head>
+        <body style="margin:0;background:#fff;color:#333;font:13px -apple-system">
         <div id="c"></div>
         <script>
+        let last = "";
+        const report = r => window.webkit.messageHandlers.captcha.postMessage(r);
         window.addEventListener('message', e => {
-          if (e.data && e.data.type === 'pow-captcha-solved') window.webkit.messageHandlers.captcha.postMessage('solved');
+          if (e.data && e.data.type) { last = e.data.type; if (last === 'pow-captcha-solved') report('solved'); }
         });
         </script>
-        <script src="\(script.absoluteString)" onload="window['gf-pow-captcha'](document.getElementById('c'), \(params))"></script>
+        <script src="\(script.absoluteString)" onload="
+          const run = window['gf-pow-captcha'];
+          if (!run) { report('failed'); } else {
+            Promise.resolve(run(document.getElementById('c'), \(params)))
+              .then(() => report(last === 'pow-captcha-solved' ? 'solved' : 'failed'))
+              .catch(() => report('failed'));
+          }" onerror="report('failed')"></script>
         </body></html>
         """
         view.loadHTMLString(html, baseURL: URL(string: "https://pow-captcha.gameforge.com/")!)
@@ -154,8 +171,12 @@ struct PowCaptchaWebView: NSViewRepresentable {
     final class Coordinator: NSObject, WKScriptMessageHandler {
         let onResult: (Bool) -> Void
         init(onResult: @escaping (Bool) -> Void) { self.onResult = onResult }
+        private var reported = false
+
         func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
-            if message.body as? String == "solved" { onResult(true) }
+            guard !reported, let result = message.body as? String else { return }
+            reported = true
+            onResult(result == "solved")
         }
     }
 }
